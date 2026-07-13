@@ -85,6 +85,7 @@ Light GetMainLight()
     light.distanceAttenuation = 1.0;
 #else
     // float4(currentLightIndexOffset,currentLightIndexCount,mainLightStrength,0)
+    // x : 光源衰减系数, y: 光源数量, z:主光源距离衰减(1:计算,0:被主光剔除或有光照图), w: 保留
     light.distanceAttenuation = unity_LightData.z; // unity_LightData.z is 1 when not culled by the culling mask, otherwise 0.
 #endif
     light.shadowAttenuation = 1.0;
