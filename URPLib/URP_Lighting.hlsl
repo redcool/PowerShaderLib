@@ -218,8 +218,11 @@ Light GetAdditionalLight(uint i, float3 positionWS,float softScale=1,bool isCalc
     #endif
     Light light = GetAdditionalPerObjectLight(lightIndex, positionWS);
     #if defined(ADDITIONAL_LIGHT_CALCULATE_SHADOWS)
-        branch_if(isCalcShadows)
-        light.shadowAttenuation = AdditionalLightRealtimeShadow(lightIndex, positionWS,softScale);
+        branch_if(isCalcShadows){
+        // pass light.direction so AdditionalLightRealtimeShadow can pick the
+        // right cubemap face for point lights
+        light.shadowAttenuation = AdditionalLightRealtimeShadow(lightIndex, positionWS,softScale,light.direction);
+        }
     #endif
     return light;
 }
