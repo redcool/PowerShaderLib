@@ -24,6 +24,12 @@
 
     #undef SAMPLE_TEXTURE2D_LOD
     #define SAMPLE_TEXTURE2D_LOD(tex,sampler_Tex,uv,lod) tex2Dlod(tex,float4(uv,0,lod))
+
+    #undef SAMPLE_TEXTURE2D_BIAS
+    #define SAMPLE_TEXTURE2D_BIAS(tex,sampler_Tex,uv,bias) tex2Dbias(tex,float4(uv,0,bias))
+
+    #undef SAMPLE_TEXTURE2D_GRAD
+    #define SAMPLE_TEXTURE2D_GRAD(tex,sampler_Tex,uv,ddxVal,ddyVal) tex2Dgrad(tex,uv,ddxVal,ddyVal)
 #endif
 
 /**

@@ -34,18 +34,20 @@ float2 ParallaxMapOffset(float heightScale,half3 viewTS,float height){
 
 //half2 ParallaxOcclusionOffset(float heightScale,half3 viewTS,float sampleRatio,half2 uv,TEXTURE2D_PARAM(heightMap,heightMapSampler),)
 float2 ParallaxOcclusionOffset(float heightScale,float3 viewDirTS,float2 uv,TEXTURE2D_PARAM(depthTex,depthTexSampler),half2 layerRange=half2(8,30)){
-    float numLayers = lerp(layerRange.y,layerRange.x,abs(dot(half3(0,0,1),viewDirTS)));
+    float numLayers = max(1.0, lerp(layerRange.y,layerRange.x,abs(dot(half3(0,0,1),viewDirTS))));
     // const float numLayers = 10;
-    float layerDepth = 1/numLayers;
+    float layerDepth = 1.0 / numLayers;
     float curLayerDepth = 0.0;
     float2 P = viewDirTS.xy * heightScale;
-    float2 deltaUV = P/numLayers;
+    float2 deltaUV = P / numLayers;
     float2 curUV = uv;
+    float2 dx = ddx(uv);
+    float2 dy = ddy(uv);
 
-    float curDepth = SAMPLE_TEXTURE2D(depthTex,depthTexSampler,curUV).x;
-    UNITY_LOOP while(curLayerDepth < curDepth){
+    float curDepth = SAMPLE_TEXTURE2D_GRAD(depthTex,depthTexSampler,curUV,dx,dy).x;
+    UNITY_LOOP while(curLayerDepth < curDepth && curLayerDepth < 1.0){
         curUV -= deltaUV;
-        curDepth = SAMPLE_TEXTURE2D(depthTex,depthTexSampler,curUV).x;
+        curDepth = SAMPLE_TEXTURE2D_GRAD(depthTex,depthTexSampler,curUV,dx,dy).x;
         curLayerDepth += layerDepth;
     }
     // return curUV - uv; // steep end
@@ -53,8 +55,9 @@ float2 ParallaxOcclusionOffset(float heightScale,float3 viewDirTS,float2 uv,TEXT
     // ------- occlusion offset
     float2 prevUV = curUV + deltaUV;
     float afterDepth = curDepth - curLayerDepth;
-    float beforeDepth = SAMPLE_TEXTURE2D(depthTex,depthTexSampler,prevUV).x - curLayerDepth + layerDepth;
-    float weight = afterDepth/(afterDepth - beforeDepth);
+    float beforeDepth = SAMPLE_TEXTURE2D_GRAD(depthTex,depthTexSampler,prevUV,dx,dy).x - curLayerDepth + layerDepth;
+    float denom = afterDepth - beforeDepth;
+    float weight = abs(denom) > 1e-5 ? saturate(afterDepth / denom) : 0.0;
     float2 finalUV = lerp(curUV,prevUV,weight);
     return finalUV - uv;
 }
